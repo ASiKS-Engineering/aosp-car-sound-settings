@@ -5,7 +5,9 @@ HiFiBerry DAC8x).
 
 - **Equalizer:** 10 bands (31 Hz to 16 kHz, ±12 dB) with presets (Flat, Rock, Pop, Jazz,
   Classical, Vocal, Bass boost, Treble boost, Speech).
-- **Tone:** bass, treble (±10 dB), balance, and a volume-dependent loudness contour.
+- **Tone:** bass, treble (±10 dB) and a volume-dependent loudness contour.
+- **Speakers:** motorhome view with balance, fader, DAC8x channel mode (2/4/8) and a living
+  area level.
 - **Volume:** media, phone calls, ringtone, notifications, alarm and system sounds.
 - A master switch turns all processing off.
 
@@ -45,13 +47,33 @@ Settings UI (foreground user 10)          Engine (persistent process, system use
 - Volumes use `AudioManager` stream volumes. CarAudioService runs in legacy mode on this
   device (no dynamic routing), so the car volume groups map onto these streams.
 
-### Not supported (yet)
+### Speaker zones (HiFiBerry DAC8x)
 
-- **Fader (front/rear):** the primary output is stereo (`audio_policy_configuration.xml`,
-  `AUDIO_CHANNEL_OUT_STEREO`), so there are no rear channels to fade to. The DAC8x has
-  8 channels; a fader needs a 4-channel (or 8-channel) primary output in the audio HAL and
-  policy configuration first. Balance is already a per-channel input gain, so the fader is
-  then a small engine change.
+The **Speakers** page shows a top view of the motorhome. Dragging the listening point in the
+cab sets balance and fader; every speaker shows its current level. The DAC output mode is
+selectable: stereo, 4 or 8 channels.
+
+| DAC8x pair | Zone | Control |
+|---|---|---|
+| 1/2 | cab front | fader |
+| 3/4 | cab rear | fader (4 and 8 channels) |
+| 5/6, 7/8 | living area | own level 0-100 % (8 channels) |
+
+Balance stays in the effect (stereo mix) and so applies to every pair. Fader, living area
+level and channel count are applied by the primary audio HAL
+(`device/brcm/rpi5/audio/alsa/StreamAlsaMonoPipe.cpp`): it opens the DAC with 4 or 8 channels,
+copies the stereo mix to every pair and ramps the pair gains per buffer. The app passes the
+values as system properties (platform type `audio_prop`; device sepolicy allows
+`platform_app` to set and `hal_audio_default` to read them):
+
+| Property | Values | Applies |
+|---|---|---|
+| `persist.audio.asiks.channels` | 2, 4, 8 | next stream start (after ~3 s of silence) |
+| `sys.audio.asiks.fader` | -1 (rear) .. +1 (front) | immediately |
+| `sys.audio.asiks.living` | 0 .. 1 | immediately |
+
+If the DAC cannot be opened with the requested channel count, the HAL logs a warning and falls
+back to stereo. A side-loaded development build cannot set these properties.
 
 ## Build
 
@@ -106,11 +128,13 @@ adb shell settings get global asiks_car_sound_config
 adb shell settings get global asiks_car_sound_status
 adb logcat -s CarSound
 adb shell dumpsys media.audio_flinger | grep -A6 "effects for session 0"
+adb shell getprop | grep asiks
+adb logcat -s AHAL_StreamAlsaMonoPipe   # "stereo expanded to N ALSA channels"
 ```
 
 Set a configuration from the shell (the engine applies it immediately):
 
 ```bash
 adb shell settings put global asiks_car_sound_config \
-  '{"v":1,"enabled":true,"preset":"rock","eq":[5,4,3,1,-1,-1,1,3,4,5],"bass":0,"treble":0,"loudness":false,"balance":0}'
+  '{"v":1,"enabled":true,"preset":"rock","eq":[5,4,3,1,-1,-1,1,3,4,5],"bass":0,"treble":0,"loudness":false,"balance":0,"fader":0,"channels":8,"living":1}'
 ```

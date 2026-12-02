@@ -36,9 +36,12 @@ public final class SoundConfig {
     public final float treble;       // dB, +-TONE_RANGE_DB
     public final boolean loudness;
     public final float balance;      // -1 = left only, 0 = center, +1 = right only
+    public final float fader;        // -1 = cab rear only, 0 = center, +1 = cab front only
+    public final int channels;       // DAC output channels: 2, 4 (cab front/rear) or 8 (+ living)
+    public final float living;       // living area level (DAC pairs 5/6, 7/8), 0..1
 
     public SoundConfig(boolean enabled, String preset, float[] eq, float bass, float treble,
-            boolean loudness, float balance) {
+            boolean loudness, float balance, float fader, int channels, float living) {
         this.enabled = enabled;
         this.preset = preset;
         this.eq = Arrays.copyOf(eq, BAND_COUNT);
@@ -46,43 +49,58 @@ public final class SoundConfig {
         this.treble = clamp(treble, -TONE_RANGE_DB, TONE_RANGE_DB);
         this.loudness = loudness;
         this.balance = clamp(balance, -1f, 1f);
+        this.fader = clamp(fader, -1f, 1f);
+        this.channels = (channels == 4 || channels == 8) ? channels : 2;
+        this.living = clamp(living, 0f, 1f);
         for (int i = 0; i < BAND_COUNT; i++) {
             this.eq[i] = clamp(this.eq[i], -EQ_RANGE_DB, EQ_RANGE_DB);
         }
     }
 
     public static SoundConfig defaults() {
-        return new SoundConfig(true, Presets.FLAT, new float[BAND_COUNT], 0f, 0f, false, 0f);
+        return new SoundConfig(true, Presets.FLAT, new float[BAND_COUNT], 0f, 0f, false, 0f, 0f, 2, 1f);
     }
 
     public SoundConfig withEnabled(boolean v) {
-        return new SoundConfig(v, preset, eq, bass, treble, loudness, balance);
+        return new SoundConfig(v, preset, eq, bass, treble, loudness, balance, fader, channels, living);
     }
 
     public SoundConfig withEq(String presetId, float[] gains) {
-        return new SoundConfig(enabled, presetId, gains, bass, treble, loudness, balance);
+        return new SoundConfig(enabled, presetId, gains, bass, treble, loudness, balance, fader, channels, living);
     }
 
     public SoundConfig withBand(int band, float gain) {
         float[] g = Arrays.copyOf(eq, BAND_COUNT);
         g[band] = gain;
-        return new SoundConfig(enabled, Presets.CUSTOM, g, bass, treble, loudness, balance);
+        return new SoundConfig(enabled, Presets.CUSTOM, g, bass, treble, loudness, balance, fader, channels, living);
     }
 
     public SoundConfig withBass(float v) {
-        return new SoundConfig(enabled, preset, eq, v, treble, loudness, balance);
+        return new SoundConfig(enabled, preset, eq, v, treble, loudness, balance, fader, channels, living);
     }
 
     public SoundConfig withTreble(float v) {
-        return new SoundConfig(enabled, preset, eq, bass, v, loudness, balance);
+        return new SoundConfig(enabled, preset, eq, bass, v, loudness, balance, fader, channels, living);
     }
 
     public SoundConfig withLoudness(boolean v) {
-        return new SoundConfig(enabled, preset, eq, bass, treble, v, balance);
+        return new SoundConfig(enabled, preset, eq, bass, treble, v, balance, fader, channels, living);
     }
 
     public SoundConfig withBalance(float v) {
-        return new SoundConfig(enabled, preset, eq, bass, treble, loudness, v);
+        return new SoundConfig(enabled, preset, eq, bass, treble, loudness, v, fader, channels, living);
+    }
+
+    public SoundConfig withFader(float v) {
+        return new SoundConfig(enabled, preset, eq, bass, treble, loudness, balance, v, channels, living);
+    }
+
+    public SoundConfig withChannels(int v) {
+        return new SoundConfig(enabled, preset, eq, bass, treble, loudness, balance, fader, v, living);
+    }
+
+    public SoundConfig withLiving(float v) {
+        return new SoundConfig(enabled, preset, eq, bass, treble, loudness, balance, fader, channels, v);
     }
 
     /**
@@ -101,11 +119,48 @@ public final class SoundConfig {
         return out;
     }
 
-    /** Input gain in dB for the left (index 0) and right (index 1) channel. */
-    public float[] computeChannelGains() {
-        float left = Math.min(1f, 1f - balance);
-        float right = Math.min(1f, 1f + balance);
-        return new float[] {toDb(left), toDb(right)};
+    /** Linear gain of the left side (0..1) from the balance. */
+    public float leftLevel() {
+        return Math.min(1f, 1f - balance);
+    }
+
+    public float rightLevel() {
+        return Math.min(1f, 1f + balance);
+    }
+
+    /** Linear gain of the front speakers (0..1) from the fader. */
+    public float frontLevel() {
+        return Math.min(1f, 1f + fader);
+    }
+
+    public float rearLevel() {
+        return Math.min(1f, 1f - fader);
+    }
+
+    /** Effective level of the cab front pair (DAC 1/2); the audio HAL applies it. */
+    public float frontZoneLevel() {
+        return channels >= 4 ? frontLevel() : 1f;
+    }
+
+    public float rearZoneLevel() {
+        return channels >= 4 ? rearLevel() : 0f;
+    }
+
+    public float livingZoneLevel() {
+        return channels >= 8 ? living : 0f;
+    }
+
+    /**
+     * Input gain in dB per channel of the effect (the stereo mix): balance only. Fader and
+     * living area level are applied by the audio HAL after it copies the stereo mix to the
+     * DAC channel pairs, so they are not part of the effect.
+     */
+    public float[] computeChannelGains(int channelCount) {
+        float[] out = new float[channelCount];
+        for (int ch = 0; ch < channelCount; ch++) {
+            out[ch] = ch == 0 ? toDb(leftLevel()) : ch == 1 ? toDb(rightLevel()) : 0f;
+        }
+        return out;
     }
 
     private static float toDb(float linear) {
@@ -137,6 +192,9 @@ public final class SoundConfig {
             o.put("treble", (double) treble);
             o.put("loudness", loudness);
             o.put("balance", (double) balance);
+            o.put("fader", (double) fader);
+            o.put("channels", channels);
+            o.put("living", (double) living);
             return o.toString();
         } catch (JSONException e) {
             throw new IllegalStateException(e);
@@ -165,7 +223,10 @@ public final class SoundConfig {
                     (float) o.optDouble("bass", 0.0),
                     (float) o.optDouble("treble", 0.0),
                     o.optBoolean("loudness", false),
-                    (float) o.optDouble("balance", 0.0));
+                    (float) o.optDouble("balance", 0.0),
+                    (float) o.optDouble("fader", 0.0),
+                    o.optInt("channels", 2),
+                    (float) o.optDouble("living", 1.0));
         } catch (JSONException e) {
             return d;
         }
@@ -179,7 +240,8 @@ public final class SoundConfig {
         SoundConfig o = (SoundConfig) other;
         return enabled == o.enabled && preset.equals(o.preset) && Arrays.equals(eq, o.eq)
                 && bass == o.bass && treble == o.treble && loudness == o.loudness
-                && balance == o.balance;
+                && balance == o.balance && fader == o.fader && channels == o.channels
+                && living == o.living;
     }
 
     @Override

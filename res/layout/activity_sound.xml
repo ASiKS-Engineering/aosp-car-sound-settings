@@ -52,6 +52,12 @@
             android:text="@string/page_tone" />
 
         <TextView
+            android:id="@+id/nav_speakers"
+            style="@style/NavItem"
+            android:drawableStart="@drawable/ic_nav_speakers"
+            android:text="@string/page_speakers" />
+
+        <TextView
             android:id="@+id/nav_volume"
             style="@style/NavItem"
             android:drawableStart="@drawable/ic_nav_volume"
@@ -182,6 +188,89 @@
                     android:text="@string/reset" />
             </LinearLayout>
         </ScrollView>
+
+        <!-- Speakers: motorhome view with balance/fader, DAC channel mode, living area -->
+        <LinearLayout
+            android:id="@+id/page_speakers"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <com.asiks.carsound.CamperSpeakerView
+                android:id="@+id/camper"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="4" />
+
+            <ScrollView
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="12dp"
+                android:layout_weight="5">
+
+                <LinearLayout
+                    android:id="@+id/speaker_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/SectionLabel"
+                        android:text="@string/output_channels" />
+
+                    <LinearLayout
+                        android:id="@+id/channel_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:orientation="horizontal" />
+
+                    <TextView
+                        android:id="@+id/channel_hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:paddingStart="4dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/position_values"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:paddingStart="4dp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="18sp" />
+
+                    <!-- Living area level row is added in code. -->
+                    <LinearLayout
+                        android:id="@+id/living_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/position_center"
+                            style="@style/ActionButton"
+                            android:layout_marginEnd="8dp"
+                            android:text="@string/position_center" />
+
+                        <Button
+                            android:id="@+id/position_driver"
+                            style="@style/ActionButton"
+                            android:text="@string/position_driver" />
+                    </LinearLayout>
+                </LinearLayout>
+            </ScrollView>
+        </LinearLayout>
 
         <!-- Volume -->
         <ScrollView

@@ -22,13 +22,19 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Sound settings: graphic equalizer, tone (bass/treble/loudness/balance) and volumes. */
+/**
+ * Sound settings: graphic equalizer, tone (bass/treble/loudness), speakers (motorhome view
+ * with balance, fader, DAC channel mode, living area level) and volumes.
+ */
 public class SoundSettingsActivity extends Activity {
 
     private static final String VOLUME_CHANGED_ACTION = "android.media.VOLUME_CHANGED_ACTION";
 
     private static final int TONE_STEPS = 40;     // -10..+10 dB in 0.5 dB steps
-    private static final int BALANCE_STEPS = 40;  // -1..+1 in 0.05 steps
+    private static final int LIVING_STEPS = 20;   // 0..100 % in 5 % steps
+    private static final int[] CHANNEL_MODES = {2, 4, 8};
+    private static final int[] CHANNEL_LABELS =
+            {R.string.channels_2, R.string.channels_4, R.string.channels_8};
 
     /** Volume streams shown on the volume page: {stream, label}. */
     private static final int[][] STREAMS = {
@@ -56,7 +62,11 @@ public class SoundSettingsActivity extends Activity {
     private final List<TextView> mPresetButtons = new ArrayList<>();
     private SliderRow mBassRow;
     private SliderRow mTrebleRow;
-    private SliderRow mBalanceRow;
+    private CamperSpeakerView mCamper;
+    private final List<TextView> mChannelButtons = new ArrayList<>();
+    private TextView mChannelHint;
+    private TextView mPositionValues;
+    private SliderRow mLivingRow;
     private Switch mLoudnessSwitch;
     private final List<SliderRow> mVolumeRows = new ArrayList<>();
 
@@ -103,10 +113,10 @@ public class SoundSettingsActivity extends Activity {
 
         mPages = new View[] {
                 findViewById(R.id.page_eq), findViewById(R.id.page_tone),
-                findViewById(R.id.page_volume)};
+                findViewById(R.id.page_speakers), findViewById(R.id.page_volume)};
         mNavItems = new TextView[] {
                 findViewById(R.id.nav_eq), findViewById(R.id.nav_tone),
-                findViewById(R.id.nav_volume)};
+                findViewById(R.id.nav_speakers), findViewById(R.id.nav_volume)};
         for (int i = 0; i < mNavItems.length; i++) {
             final int page = i;
             mNavItems[i].setOnClickListener(v -> showPage(page));
@@ -122,6 +132,7 @@ public class SoundSettingsActivity extends Activity {
 
         setupEqualizerPage();
         setupTonePage();
+        setupSpeakersPage();
         setupVolumePage();
 
         showPage(savedInstanceState != null ? savedInstanceState.getInt("page", 0) : 0);
@@ -239,15 +250,6 @@ public class SoundSettingsActivity extends Activity {
             }
         });
 
-        mBalanceRow = new SliderRow(inflater, container, R.string.tone_balance);
-        mBalanceRow.seekBar.setMax(BALANCE_STEPS);
-        mBalanceRow.seekBar.setOnSeekBarChangeListener(new ConfigSeekListener() {
-            @Override
-            SoundConfig update(int progress) {
-                return mConfig.withBalance(balanceFromProgress(progress));
-            }
-        });
-
         mLoudnessSwitch = findViewById(R.id.loudness_switch);
         mLoudnessSwitch.setOnCheckedChangeListener((b, checked) -> {
             if (checked != mConfig.loudness) {
@@ -256,7 +258,7 @@ public class SoundSettingsActivity extends Activity {
         });
 
         findViewById(R.id.tone_reset).setOnClickListener(v -> commit(
-                mConfig.withBass(0f).withTreble(0f).withBalance(0f).withLoudness(false)));
+                mConfig.withBass(0f).withTreble(0f).withLoudness(false)));
     }
 
     private static float toneFromProgress(int p) {
@@ -267,20 +269,102 @@ public class SoundSettingsActivity extends Activity {
         return Math.round(db / (2 * SoundConfig.TONE_RANGE_DB / TONE_STEPS)) + TONE_STEPS / 2;
     }
 
-    private static float balanceFromProgress(int p) {
-        return (p - BALANCE_STEPS / 2) / (BALANCE_STEPS / 2f);
-    }
-
-    private static int balanceToProgress(float b) {
-        return Math.round(b * BALANCE_STEPS / 2f) + BALANCE_STEPS / 2;
-    }
-
     private String formatBalance(float b) {
         int pct = Math.round(Math.abs(b) * 100);
         if (pct == 0) {
             return getString(R.string.balance_center);
         }
         return getString(b < 0 ? R.string.balance_left : R.string.balance_right, pct);
+    }
+
+    private String formatFader(float f) {
+        int pct = Math.round(Math.abs(f) * 100);
+        if (pct == 0) {
+            return getString(R.string.fader_center);
+        }
+        return getString(f > 0 ? R.string.fader_front : R.string.fader_rear, pct);
+    }
+
+    // ---------------------------------------------------------------- speakers page
+
+    private void setupSpeakersPage() {
+        LayoutInflater inflater = getLayoutInflater();
+        LinearLayout channels = findViewById(R.id.channel_container);
+        for (int i = 0; i < CHANNEL_MODES.length; i++) {
+            final int mode = CHANNEL_MODES[i];
+            TextView chip = (TextView) inflater.inflate(R.layout.preset_chip, channels, false);
+            chip.setText(CHANNEL_LABELS[i]);
+            chip.setTag(mode);
+            // Three equal buttons that always fit next to the vehicle view.
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp.height = chip.getLayoutParams().height;
+            lp.setMarginEnd(i < CHANNEL_MODES.length - 1
+                    ? Math.round(6 * getResources().getDisplayMetrics().density) : 0);
+            chip.setLayoutParams(lp);
+            chip.setMinWidth(0);
+            chip.setPadding(0, 0, 0, 0);
+            chip.setTextSize(16);
+            chip.setOnClickListener(v -> {
+                SoundConfig c = mConfig.withChannels(mode);
+                commit(mode >= 4 ? c : c.withFader(0f));
+            });
+            channels.addView(chip);
+            mChannelButtons.add(chip);
+        }
+        mChannelHint = findViewById(R.id.channel_hint);
+        mPositionValues = findViewById(R.id.position_values);
+
+        mCamper = findViewById(R.id.camper);
+        mCamper.setListener(new CamperSpeakerView.Listener() {
+            @Override
+            public void onPositionChanged(float balance, float fader) {
+                mTracking = true;
+                mConfig = mConfig.withBalance(balance).withFader(fader);
+                mStore.saveThrottled(mConfig);
+                bindSpeakerValues();
+            }
+
+            @Override
+            public void onTrackingStopped() {
+                mTracking = false;
+                mStore.save(mConfig);
+            }
+        });
+
+        mLivingRow = new SliderRow(inflater, findViewById(R.id.living_container),
+                R.string.living_level);
+        mLivingRow.seekBar.setMax(LIVING_STEPS);
+        mLivingRow.seekBar.setOnSeekBarChangeListener(new ConfigSeekListener() {
+            @Override
+            SoundConfig update(int progress) {
+                return mConfig.withLiving(progress / (float) LIVING_STEPS);
+            }
+        });
+
+        findViewById(R.id.position_center).setOnClickListener(
+                v -> commit(mConfig.withBalance(0f).withFader(0f)));
+        // Left-hand drive: shift the sound towards the driver's seat.
+        findViewById(R.id.position_driver).setOnClickListener(v -> commit(
+                mConfig.withBalance(-0.3f).withFader(mConfig.channels >= 4 ? 0.3f : 0f)));
+    }
+
+    private void bindSpeakerValues() {
+        mCamper.setConfig(mConfig);
+        for (TextView chip : mChannelButtons) {
+            chip.setSelected((Integer) chip.getTag() == mConfig.channels);
+        }
+        int hint = mConfig.channels == 8 ? R.string.channel_hint_8
+                : mConfig.channels == 4 ? R.string.channel_hint_4 : R.string.channel_hint_2;
+        mChannelHint.setText(getString(hint) + "\n" + getString(R.string.channel_apply_hint));
+        mPositionValues.setText(getString(R.string.position_values,
+                formatBalance(mConfig.balance),
+                mConfig.channels >= 4 ? formatFader(mConfig.fader) : "–"));
+        boolean living = mConfig.channels >= 8;
+        mLivingRow.seekBar.setEnabled(living);
+        mLivingRow.root.setAlpha(living ? 1f : 0.4f);
+        mLivingRow.value.setText(living
+                ? Math.round(mConfig.living * 100) + " %" : getString(R.string.living_off));
     }
 
     /** Seek listener that writes the config while dragging (throttled) and on release. */
@@ -293,6 +377,7 @@ public class SoundSettingsActivity extends Activity {
                 mConfig = update(progress);
                 mStore.saveThrottled(mConfig);
                 bindToneValues();
+                bindSpeakerValues();
             }
         }
 
@@ -368,9 +453,10 @@ public class SoundSettingsActivity extends Activity {
         updatePresetSelection();
         mBassRow.seekBar.setProgress(toneToProgress(mConfig.bass));
         mTrebleRow.seekBar.setProgress(toneToProgress(mConfig.treble));
-        mBalanceRow.seekBar.setProgress(balanceToProgress(mConfig.balance));
+        mLivingRow.seekBar.setProgress(Math.round(mConfig.living * LIVING_STEPS));
         mLoudnessSwitch.setChecked(mConfig.loudness);
         bindToneValues();
+        bindSpeakerValues();
         updateStatus();
     }
 
@@ -379,7 +465,6 @@ public class SoundSettingsActivity extends Activity {
                 getString(R.string.value_db, EqualizerView.formatGain(mConfig.bass)));
         mTrebleRow.value.setText(
                 getString(R.string.value_db, EqualizerView.formatGain(mConfig.treble)));
-        mBalanceRow.value.setText(formatBalance(mConfig.balance));
     }
 
     private void updateStatus() {

@@ -25,7 +25,8 @@ import android.util.Log;
 public final class SoundEngine {
     private static final String TAG = "CarSound";
 
-    private static final int CHANNELS = 2;
+    /** Channels the config is built for; the framework replicates it to the real count. */
+    private static final int CONFIG_CHANNELS = 2;
     private static final int PRIORITY = 1000;
     private static final long RETRY_MS = 2000;
     private static final long HEALTH_CHECK_MS = 15000;
@@ -34,10 +35,12 @@ public final class SoundEngine {
 
     private final Context mContext;
     private final SoundStore mStore;
+    private final ZoneControl mZones = new ZoneControl();
     private final AudioManager mAudioManager;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
 
     private DynamicsProcessing mEffect;
+    private int mChannels;
     private SoundConfig mConfig;
     private ContentObserver mObserver;
     private int mFailures;
@@ -82,6 +85,8 @@ public final class SoundEngine {
     private void applyCurrent() {
         mHandler.removeCallbacks(mRetry);
         mConfig = mStore.load();
+        // Speaker zones are routing, independent of the effect and of the master switch.
+        mZones.apply(mConfig);
         try {
             if (mEffect == null) {
                 mEffect = create();
@@ -102,7 +107,7 @@ public final class SoundEngine {
 
     private DynamicsProcessing create() {
         DynamicsProcessing.Config.Builder builder = new DynamicsProcessing.Config.Builder(
-                DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, CHANNELS,
+                DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, CONFIG_CHANNELS,
                 /* preEqInUse */ true, SoundConfig.BAND_COUNT,
                 /* mbcInUse */ false, 0,
                 /* postEqInUse */ false, 0,
@@ -127,7 +132,10 @@ public final class SoundEngine {
                 }
             }
         });
-        Log.i(TAG, "DynamicsProcessing created on output mix, id " + effect.getId());
+        // The effect runs with the channel count of the output mix (2 = stereo, 4 = quad, ...).
+        mChannels = effect.getChannelCount();
+        Log.i(TAG, "DynamicsProcessing created on output mix, id " + effect.getId()
+                + ", " + mChannels + " channels");
         return effect;
     }
 
@@ -143,8 +151,8 @@ public final class SoundEngine {
             effect.setPreEqBandAllChannelsTo(i,
                     new DynamicsProcessing.EqBand(true, SoundConfig.BAND_CUTOFFS[i], bands[i]));
         }
-        float[] channels = config.computeChannelGains();
-        for (int ch = 0; ch < CHANNELS; ch++) {
+        float[] channels = config.computeChannelGains(mChannels);
+        for (int ch = 0; ch < mChannels; ch++) {
             effect.setInputGainbyChannel(ch, channels[ch]);
         }
         int status = effect.setEnabled(config.enabled);
