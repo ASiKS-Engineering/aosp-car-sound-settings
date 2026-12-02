@@ -1,0 +1,29 @@
+// Car sound settings (equalizer, tone, balance, volumes) for the ASiKS RPi5 head unit.
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_app {
+    name: "CarSoundSettings",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    sdk_version: "current",
+    // Platform key: WRITE_SECURE_SETTINGS and unrestricted Settings.Global access.
+    // A system app (not privileged) is enough for android:persistent.
+    certificate: "platform",
+    privileged: false,
+    optimize: {
+        enabled: false,
+    },
+    required: ["preinstalled-packages-com.asiks.carsound.xml"],
+}
+
+// Install the app for the headless system user (runs the effect engine) and for full users
+// (settings UI), independent of the user type package allowlist mode.
+prebuilt_etc {
+    name: "preinstalled-packages-com.asiks.carsound.xml",
+    src: "etc/preinstalled-packages-com.asiks.carsound.xml",
+    sub_dir: "sysconfig",
+}

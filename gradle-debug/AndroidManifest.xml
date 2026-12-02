@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Development build only (Gradle debug, side-loaded with adb install -t):
+     testOnly lifts the Settings.Global read restriction for non-system apps.
+     Grant once: adb shell pm grant com.asiks.carsound android.permission.WRITE_SECURE_SETTINGS -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:testOnly="true" />
+</manifest>

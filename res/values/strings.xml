@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sound</string>
+    <string name="back">Back</string>
+
+    <string name="page_equalizer">Equalizer</string>
+    <string name="page_tone">Tone</string>
+    <string name="page_volume">Volume</string>
+
+    <string name="enable_processing">Sound processing</string>
+    <string name="status_active">Active on all audio output</string>
+    <string name="status_disabled">Off, audio is unprocessed</string>
+    <string name="status_no_engine">Sound engine not running</string>
+    <string name="status_error">Error: %1$s</string>
+
+    <string name="eq_hint">Drag a band up or down. 31 Hz to 16 kHz, ±12 dB.</string>
+    <string name="reset">Reset</string>
+
+    <string name="preset_flat">Flat</string>
+    <string name="preset_rock">Rock</string>
+    <string name="preset_pop">Pop</string>
+    <string name="preset_jazz">Jazz</string>
+    <string name="preset_classical">Classical</string>
+    <string name="preset_vocal">Vocal</string>
+    <string name="preset_bass">Bass boost</string>
+    <string name="preset_treble">Treble boost</string>
+    <string name="preset_speech">Speech</string>
+
+    <string name="tone_bass">Bass</string>
+    <string name="tone_treble">Treble</string>
+    <string name="tone_balance">Balance</string>
+    <string name="tone_loudness">Loudness</string>
+    <string name="tone_loudness_summary">Adds bass and treble at low volume so music sounds full; fades out towards full volume.</string>
+    <string name="value_db">%1$s dB</string>
+    <string name="balance_center">Center</string>
+    <string name="balance_left">L %1$d %%</string>
+    <string name="balance_right">R %1$d %%</string>
+
+    <string name="volume_media">Media</string>
+    <string name="volume_call">Phone calls</string>
+    <string name="volume_ring">Ringtone</string>
+    <string name="volume_notification">Notifications</string>
+    <string name="volume_alarm">Alarm</string>
+    <string name="volume_system">System sounds</string>
+</resources>

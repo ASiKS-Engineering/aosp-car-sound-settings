@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Klang</string>
+    <string name="back">Zurück</string>
+
+    <string name="page_equalizer">Equalizer</string>
+    <string name="page_tone">Klang</string>
+    <string name="page_volume">Lautstärke</string>
+
+    <string name="enable_processing">Klangverarbeitung</string>
+    <string name="status_active">Aktiv auf der gesamten Audioausgabe</string>
+    <string name="status_disabled">Aus, Audio wird unverändert ausgegeben</string>
+    <string name="status_no_engine">Klang-Engine läuft nicht</string>
+    <string name="status_error">Fehler: %1$s</string>
+
+    <string name="eq_hint">Band nach oben oder unten ziehen. 31 Hz bis 16 kHz, ±12 dB.</string>
+    <string name="reset">Zurücksetzen</string>
+
+    <string name="preset_flat">Linear</string>
+    <string name="preset_rock">Rock</string>
+    <string name="preset_pop">Pop</string>
+    <string name="preset_jazz">Jazz</string>
+    <string name="preset_classical">Klassik</string>
+    <string name="preset_vocal">Gesang</string>
+    <string name="preset_bass">Bass-Boost</string>
+    <string name="preset_treble">Höhen-Boost</string>
+    <string name="preset_speech">Sprache</string>
+
+    <string name="tone_bass">Bass</string>
+    <string name="tone_treble">Höhen</string>
+    <string name="tone_balance">Balance</string>
+    <string name="tone_loudness">Loudness</string>
+    <string name="tone_loudness_summary">Hebt Bässe und Höhen bei geringer Lautstärke an, damit Musik voll klingt; wird zur vollen Lautstärke hin ausgeblendet.</string>
+    <string name="value_db">%1$s dB</string>
+    <string name="balance_center">Mitte</string>
+    <string name="balance_left">L %1$d %%</string>
+    <string name="balance_right">R %1$d %%</string>
+
+    <string name="volume_media">Medien</string>
+    <string name="volume_call">Telefonate</string>
+    <string name="volume_ring">Klingelton</string>
+    <string name="volume_notification">Benachrichtigungen</string>
+    <string name="volume_alarm">Wecker</string>
+    <string name="volume_system">Systemtöne</string>
+</resources>

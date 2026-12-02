@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="nav_width">250dp</dimen>
+    <dimen name="nav_item_height">56dp</dimen>
+    <dimen name="touch_target">64dp</dimen>
+    <dimen name="chip_height">52dp</dimen>
+</resources>
