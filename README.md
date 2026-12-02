@@ -63,14 +63,14 @@ Balance stays in the effect (stereo mix) and so applies to every pair. Fader, li
 level and channel count are applied by the primary audio HAL
 (`device/brcm/rpi5/audio/alsa/StreamAlsaMonoPipe.cpp`): it opens the DAC with 4 or 8 channels,
 copies the stereo mix to every pair and ramps the pair gains per buffer. The app passes the
-values as system properties (platform type `audio_prop`; device sepolicy allows
-`platform_app` to set and `hal_audio_default` to read them):
+values as system properties (`vendor_public_prop` type `vendor_audio_zone_prop` in the device
+sepolicy: `platform_app` sets them, `hal_audio_default` reads them):
 
 | Property | Values | Applies |
 |---|---|---|
-| `persist.audio.asiks.channels` | 2, 4, 8 | next stream start (after ~3 s of silence) |
-| `sys.audio.asiks.fader` | -1 (rear) .. +1 (front) | immediately |
-| `sys.audio.asiks.living` | 0 .. 1 | immediately |
+| `persist.vendor.audio.asiks.channels` | 2, 4, 8 | next stream start (after ~3 s of silence) |
+| `vendor.audio.asiks.fader` | -1 (rear) .. +1 (front) | immediately |
+| `vendor.audio.asiks.living` | 0 .. 1 | immediately |
 
 If the DAC cannot be opened with the requested channel count, the HAL logs a warning and falls
 back to stereo. A side-loaded development build cannot set these properties.

@@ -7,15 +7,15 @@ import java.util.Locale;
 
 /**
  * Passes the speaker zone settings to the primary audio HAL through system properties
- * (platform type audio_prop; the device sepolicy lets platform_app set it and the audio HAL
- * read it). The HAL copies the stereo mix to the DAC8x channel pairs:
+ * (vendor_public_prop vendor_audio_zone_prop in the device sepolicy: platform_app sets it,
+ * the audio HAL reads it). The HAL copies the stereo mix to the DAC8x channel pairs:
  *
  * <pre>
- *   DAC 1/2  cab front    fader        sys.audio.asiks.fader   -1 rear .. +1 front
+ *   DAC 1/2  cab front    fader        vendor.audio.asiks.fader   -1 rear .. +1 front
  *   DAC 3/4  cab rear     fader
- *   DAC 5/6  living area  level        sys.audio.asiks.living  0 .. 1
+ *   DAC 5/6  living area  level        vendor.audio.asiks.living  0 .. 1
  *   DAC 7/8  living area  level
- *   channel count 2 / 4 / 8            persist.audio.asiks.channels (next stream start)
+ *   channel count 2 / 4 / 8            persist.vendor.audio.asiks.channels (next stream start)
  * </pre>
  *
  * See device/brcm/rpi5/audio/alsa/StreamAlsaMonoPipe.cpp.
@@ -23,9 +23,9 @@ import java.util.Locale;
 final class ZoneControl {
     private static final String TAG = "CarSound";
 
-    static final String PROP_CHANNELS = "persist.audio.asiks.channels";
-    static final String PROP_FADER = "sys.audio.asiks.fader";
-    static final String PROP_LIVING = "sys.audio.asiks.living";
+    static final String PROP_CHANNELS = "persist.vendor.audio.asiks.channels";
+    static final String PROP_FADER = "vendor.audio.asiks.fader";
+    static final String PROP_LIVING = "vendor.audio.asiks.living";
 
     private final Method mGet;
     private final Method mSet;
