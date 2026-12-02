@@ -231,6 +231,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:paddingStart="4dp"
                         android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
@@ -239,10 +241,12 @@
                         android:id="@+id/position_values"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="10dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:paddingStart="4dp"
                         android:textColor="@color/text_primary"
-                        android:textSize="18sp" />
+                        android:textSize="16sp" />
 
                     <!-- Living area level row is added in code. -->
                     <LinearLayout
@@ -260,12 +264,22 @@
                         <Button
                             android:id="@+id/position_center"
                             style="@style/ActionButton"
+                            android:layout_width="0dp"
+                            android:layout_height="@dimen/compact_height"
+                            android:layout_weight="1"
                             android:layout_marginEnd="8dp"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
                             android:text="@string/position_center" />
 
                         <Button
                             android:id="@+id/position_driver"
                             style="@style/ActionButton"
+                            android:layout_width="0dp"
+                            android:layout_height="@dimen/compact_height"
+                            android:layout_weight="1"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
                             android:text="@string/position_driver" />
                     </LinearLayout>
                 </LinearLayout>

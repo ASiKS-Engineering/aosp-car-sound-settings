@@ -4,4 +4,5 @@
     <dimen name="nav_item_height">52dp</dimen>
     <dimen name="touch_target">64dp</dimen>
     <dimen name="chip_height">52dp</dimen>
+    <dimen name="compact_height">44dp</dimen>
 </resources>

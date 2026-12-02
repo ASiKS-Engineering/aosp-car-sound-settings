@@ -50,11 +50,11 @@
     <string name="channels_2">Stereo</string>
     <string name="channels_4">4 channels</string>
     <string name="channels_8">8 channels</string>
-    <string name="channel_hint_2">DAC 1/2 only. Fader and living area are off.</string>
-    <string name="channel_hint_4">DAC 1/2 cab front, 3/4 cab rear. Drag the point to set balance and fader.</string>
-    <string name="channel_hint_8">DAC 1/2 cab front, 3/4 cab rear, 5/6 and 7/8 living area.</string>
+    <string name="channel_hint_2">Only DAC 1/2</string>
+    <string name="channel_hint_4">1/2 cab front · 3/4 cab rear</string>
+    <string name="channel_hint_8">1/2 front · 3/4 rear · 5–8 living area</string>
     <string name="channel_apply_hint">A new channel count applies when playback restarts.</string>
-    <string name="position_values">Balance: %1$s\nFader: %2$s</string>
+    <string name="position_values">Balance %1$s · Fader %2$s</string>
     <string name="fader_center">Center</string>
     <string name="fader_front">Front %1$d %%</string>
     <string name="fader_rear">Rear %1$d %%</string>

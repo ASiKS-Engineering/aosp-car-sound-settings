@@ -18,6 +18,7 @@ import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -298,16 +299,20 @@ public class SoundSettingsActivity extends Activity {
             // Three equal buttons that always fit next to the vehicle view.
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.height = chip.getLayoutParams().height;
+            lp.height = getResources().getDimensionPixelSize(R.dimen.compact_height);
             lp.setMarginEnd(i < CHANNEL_MODES.length - 1
                     ? Math.round(6 * getResources().getDisplayMetrics().density) : 0);
             chip.setLayoutParams(lp);
             chip.setMinWidth(0);
             chip.setPadding(0, 0, 0, 0);
-            chip.setTextSize(16);
+            chip.setTextSize(15);
             chip.setOnClickListener(v -> {
+                if (mode == mConfig.channels) {
+                    return;
+                }
                 SoundConfig c = mConfig.withChannels(mode);
                 commit(mode >= 4 ? c : c.withFader(0f));
+                Toast.makeText(this, R.string.channel_apply_hint, Toast.LENGTH_LONG).show();
             });
             channels.addView(chip);
             mChannelButtons.add(chip);
@@ -335,6 +340,11 @@ public class SoundSettingsActivity extends Activity {
         mLivingRow = new SliderRow(inflater, findViewById(R.id.living_container),
                 R.string.living_level);
         mLivingRow.seekBar.setMax(LIVING_STEPS);
+        // Compact row: the speakers page shares its height with the vehicle view.
+        mLivingRow.root.setPadding(0, 0, 0, 0);
+        mLivingRow.seekBar.getLayoutParams().height =
+                getResources().getDimensionPixelSize(R.dimen.compact_height);
+        ((TextView) mLivingRow.root.findViewById(R.id.label)).setTextSize(18);
         mLivingRow.seekBar.setOnSeekBarChangeListener(new ConfigSeekListener() {
             @Override
             SoundConfig update(int progress) {
@@ -356,7 +366,7 @@ public class SoundSettingsActivity extends Activity {
         }
         int hint = mConfig.channels == 8 ? R.string.channel_hint_8
                 : mConfig.channels == 4 ? R.string.channel_hint_4 : R.string.channel_hint_2;
-        mChannelHint.setText(getString(hint) + "\n" + getString(R.string.channel_apply_hint));
+        mChannelHint.setText(hint);
         mPositionValues.setText(getString(R.string.position_values,
                 formatBalance(mConfig.balance),
                 mConfig.channels >= 4 ? formatFader(mConfig.fader) : "–"));

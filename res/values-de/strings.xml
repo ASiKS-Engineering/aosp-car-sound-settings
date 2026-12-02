@@ -50,11 +50,11 @@
     <string name="channels_2">Stereo</string>
     <string name="channels_4">4 Kanäle</string>
     <string name="channels_8">8 Kanäle</string>
-    <string name="channel_hint_2">Nur DAC 1/2. Fader und Wohnbereich sind aus.</string>
-    <string name="channel_hint_4">DAC 1/2 Fahrerhaus vorn, 3/4 Fahrerhaus hinten. Punkt ziehen für Balance und Fader.</string>
-    <string name="channel_hint_8">DAC 1/2 Fahrerhaus vorn, 3/4 Fahrerhaus hinten, 5/6 und 7/8 Wohnbereich.</string>
+    <string name="channel_hint_2">Nur DAC 1/2</string>
+    <string name="channel_hint_4">1/2 vorn · 3/4 hinten</string>
+    <string name="channel_hint_8">1/2 vorn · 3/4 hinten · 5–8 Wohnbereich</string>
     <string name="channel_apply_hint">Eine neue Kanalzahl gilt ab dem nächsten Wiedergabestart.</string>
-    <string name="position_values">Balance: %1$s\nFader: %2$s</string>
+    <string name="position_values">Balance %1$s · Fader %2$s</string>
     <string name="fader_center">Mitte</string>
     <string name="fader_front">Vorn %1$d %%</string>
     <string name="fader_rear">Hinten %1$d %%</string>
